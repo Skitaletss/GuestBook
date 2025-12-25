@@ -1,0 +1,81 @@
+@model IEnumerable<GuestBook.Models.Message>
+
+@{
+    ViewData["Title"] = "Главная страница";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="text-center mb-4">📖 Гостевая книга</h2>
+
+        @if (ViewBag.UserName != null && ViewBag.IsGuest != true)
+        {
+            <div class="card mb-4 shadow-sm">
+                <div class="card-body bg-light">
+                    <h5 class="card-title">✍️ Добавить сообщение</h5>
+                    <form asp-controller="Home" asp-action="AddMessage" method="post">
+                        <div class="mb-3">
+                            <label for="MessageText" class="form-label">Ваше сообщение:</label>
+                            <textarea class="form-control" id="MessageText" name="MessageText" rows="4" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">📨 Добавить сообщение</button>
+                        @Html.AntiForgeryToken()
+                    </form>
+                </div>
+            </div>
+        }
+        else if (ViewBag.IsGuest == true)
+        {
+            <div class="alert alert-info">
+                <strong>ℹ️ Информация:</strong> Вы вошли как гость. Для добавления сообщений необходимо <a asp-controller="Account" asp-action="Login">войти в систему</a> или <a asp-controller="Account" asp-action="Register">зарегистрироваться</a>.
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                <strong>⚠️ Внимание:</strong> Для добавления сообщений необходимо <a asp-controller="Account" asp-action="Login">войти в систему</a> или <a asp-controller="Account" asp-action="Register">зарегистрироваться</a>.
+            </div>
+        }
+
+        <hr class="my-4" />
+
+        <h4 class="mb-3">💬 Сообщения пользователей</h4>
+
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var message in Model)
+            {
+                <div class="card mb-3 shadow-sm">
+                    <div class="card-body">
+                        <table class="table table-borderless mb-0">
+                            <tbody>
+                                <tr>
+                                    <td class="fw-bold" style="width: 150px;">👤 Пользователь:</td>
+                                    <td class="text-primary">@message.User?.Name</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">📅 Дата и время:</td>
+                                    <td class="text-muted">@message.MessageDate.ToString("dd.MM.yyyy HH:mm:ss")</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold align-top">💬 Сообщение:</td>
+                                    <td>@message.MessageText</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="alert alert-secondary text-center">
+                <p class="mb-0">📭 Пока нет сообщений. Станьте первым, кто оставит запись в гостевой книге!</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
